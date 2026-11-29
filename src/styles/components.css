@@ -609,12 +609,13 @@
 .footer-wordmark-base,
 .footer-wordmark-fill {
   font-family: var(--font-display);
-  font-size: clamp(4.2rem, 16.2vw, 19rem);
-  line-height: 0.84;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.1rem, 13.2vw, 17.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
   white-space: nowrap;
   user-select: none;
+  max-width: 100%;
 }
 
 .footer-wordmark-base {
@@ -626,6 +627,7 @@
   position: absolute;
   top: clamp(2rem, 5vw, 4rem);
   left: 0;
+  right: 0;
   color: var(--text-primary);
   clip-path: inset(100% 0 0 0);
   will-change: clip-path;

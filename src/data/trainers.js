@@ -2,7 +2,7 @@ import { ASSETS } from './assets';
 
 export const TRAINERS_DATA = {
   eyebrow: 'COACHING ROSTER',
-  title: 'COACHES',
+  title: 'TRAINERS',
   intro:
     'Former national lifters, ring technicians, and movement specialists. Click any portrait to open their full coaching dossier.',
   items: [
