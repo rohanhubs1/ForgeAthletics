@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { Preloader } from './components/Preloader';
+import { CustomCursor } from './components/CustomCursor';
+import { Navigation } from './components/Navigation';
+import { ScrollProgress } from './components/ScrollProgress';
+import { FloatingJoinButton } from './components/FloatingJoinButton';
+import { Footer } from './components/Footer';
+import { HomePage } from './pages/HomePage';
+import { ProgramsPage } from './pages/ProgramsPage';
+import { TrainersPage } from './pages/TrainersPage';
+import { MembershipPage } from './pages/MembershipPage';
+import { FacilityPage } from './pages/FacilityPage';
+import { ContactPage } from './pages/ContactPage';
+
+function AppShell() {
+  const location = useLocation();
+  useSmoothScroll(location.pathname);
+
+  return (
+    <>
+      <div className="film-grain" aria-hidden="true" />
+      <CustomCursor />
+      <Navigation />
+      <ScrollProgress />
+      <FloatingJoinButton />
+
+      <AnimatePresence mode="wait">
+        <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/programs" element={<ProgramsPage />} />
+          <Route path="/trainers" element={<TrainersPage />} />
+          <Route path="/membership" element={<MembershipPage />} />
+          <Route path="/facility" element={<FacilityPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </AnimatePresence>
+
+      <Footer />
+    </>
+  );
+}
+
+export default function App() {
+  const [preloaded, setPreloaded] = useState(false);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        {!preloaded && <Preloader onComplete={() => setPreloaded(true)} />}
+        <AppShell />
+      </BrowserRouter>
+    </MotionConfig>
+  );
+}

@@ -1,0 +1,40 @@
+:root {
+  /* Strict Glassy Black Monochrome Palette */
+  --bg-void: #050506;
+  --bg-charcoal: #0E0E10;
+  --bg-surface: #161619;
+  --glass-bg: rgba(16, 16, 19, 0.56);
+  --glass-bg-elevated: rgba(22, 22, 26, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.72);
+  --border-grid: rgba(255, 255, 255, 0.09);
+  --text-muted: #707076;
+  --text-secondary: #A8A8B0;
+  --text-primary: #F2F2F4;
+
+  /* Typography */
+  --font-display: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+  --font-body: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout & Grid */
+  --gutter: clamp(1rem, 3vw, 2.75rem);
+  --nav-height: 74px;
+  --radius-glass: 14px;
+  --radius-pill: 999px;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-floating-cta: 40;
+  --z-nav: 60;
+  --z-menu-overlay: 70;
+  --z-lightbox: 80;
+  --z-transition: 90;
+  --z-preloader: 100;
+  --z-grain: 110;
+  --z-cursor: 120;
+}
