@@ -319,6 +319,7 @@ export function HomePage() {
                 poster={HOME_DATA.hero.poster}
                 alt="Forge Athletics battle rope and strength training"
                 autoPlay
+                eager
                 fullColor
                 cursorLabel=""
                 label="HERO FILM"
@@ -369,6 +370,7 @@ export function HomePage() {
             <SmartImage
               src={HOME_DATA.intro.image}
               alt="Obsidian gym floor with calibrated dumbbells and barbell"
+              eager
               cursorLabel=""
               label="FORGE FLOOR"
             />

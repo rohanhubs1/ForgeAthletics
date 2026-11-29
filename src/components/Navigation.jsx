@@ -93,7 +93,7 @@ export function Navigation() {
                       }}
                     >
                       <span className="menu-link-title">{item.label}</span>
-                      <span className="mono-label">
+                      <span className="mono-label menu-link-note">
                         {item.index} · {item.note}
                       </span>
                     </motion.button>

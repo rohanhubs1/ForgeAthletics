@@ -14,7 +14,8 @@ export function Preloader({ onComplete }) {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+    const alreadySeen = sessionStorage.getItem('forge_preloaded') === '1';
+    if (prefersReduced || alreadySeen) {
       setCount(100);
       setDone(true);
       onComplete?.();
@@ -24,6 +25,7 @@ export function Preloader({ onComplete }) {
     const counter = { val: 0 };
     const tl = gsap.timeline({
       onComplete: () => {
+        sessionStorage.setItem('forge_preloaded', '1');
         setDone(true);
         onComplete?.();
       },
@@ -31,7 +33,7 @@ export function Preloader({ onComplete }) {
 
     tl.to(counter, {
       val: 100,
-      duration: 1.55,
+      duration: 0.68,
       ease: 'power3.inOut',
       onUpdate: () => setCount(Math.round(counter.val)),
     })
@@ -39,25 +41,25 @@ export function Preloader({ onComplete }) {
         contentRef.current,
         {
           opacity: 0,
-          duration: 0.28,
+          duration: 0.18,
           ease: 'power2.out',
         },
-        '>0.1'
+        '>0.04'
       )
       .to(
         topPanelRef.current,
         {
           yPercent: -100,
-          duration: 0.78,
+          duration: 0.48,
           ease: 'expo.inOut',
         },
-        '<0.05'
+        '<0.02'
       )
       .to(
         bottomPanelRef.current,
         {
           yPercent: 100,
-          duration: 0.78,
+          duration: 0.48,
           ease: 'expo.inOut',
         },
         '<'

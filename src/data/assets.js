@@ -64,8 +64,8 @@ export const ASSETS = {
 
     // Four Pillars (Explicitly B&W in Home)
     styleStrength: '/src/assets/images/style-strength.jpg',
-    styleConditioning: '/src/assets/images/style-conditioning.png',
-    styleBoxing: '/src/assets/images/style-boxing.png',
+    styleConditioning: '/src/assets/images/style-conditioning.jpg',
+    styleBoxing: '/src/assets/images/style-boxing.jpg',
     styleMobility: '/src/assets/images/style-mobility.jpg',
 
     // Transformation (Clear visible body transformation)
@@ -85,15 +85,15 @@ export const ASSETS = {
     trainerRhea: '/src/assets/images/trainer-rhea-kapoor.jpg',
     trainerVikram: '/src/assets/images/trainer-vikram-nair.jpg',
     trainerTara: '/src/assets/images/trainer-tara-desai.jpg',
-    trainerKabir: '/src/assets/images/trainer-kabir-singh.png',
-    trainerDev: '/src/assets/images/trainer-dev-choudhary.png',
+    trainerKabir: '/src/assets/images/trainer-kabir-singh.jpg',
+    trainerDev: '/src/assets/images/trainer-dev-choudhary.jpg',
 
     // Facility & Machines
-    facility01: '/src/assets/images/facility-01-main-floor.png',
+    facility01: '/src/assets/images/facility-01-main-floor.jpg',
     facility02: '/src/assets/images/facility-02-deadlift-platforms.jpg',
     facility03: '/src/assets/images/facility-03-turf-track.jpg',
     facility04: '/src/assets/images/facility-04-boxing-ring.jpg',
-    facility05: '/src/assets/images/facility-05-calibrated-plates.png',
+    facility05: '/src/assets/images/facility-05-calibrated-plates.jpg',
     facility06: '/src/assets/images/stock-weight-machines.jpg',
     facility07: '/src/assets/images/stock-gym-floor-color.jpg',
   },

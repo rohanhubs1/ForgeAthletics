@@ -22,7 +22,6 @@ export function Footer() {
     }
 
     let ctx;
-    // Wait until AnimatePresence route swap settles so trigger positions are accurate
     const timer = setTimeout(() => {
       ctx = gsap.context(() => {
         gsap.fromTo(
@@ -42,7 +41,7 @@ export function Footer() {
         );
       }, wrap);
       ScrollTrigger.refresh();
-    }, 480);
+    }, 240);
 
     return () => {
       clearTimeout(timer);

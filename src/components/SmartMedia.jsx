@@ -29,6 +29,7 @@ export function SmartImage({
   colorOnHover = false,
   fullColor = false,
   forceGrayscale = false,
+  eager = false,
   cursorLabel = 'VIEW',
   label = 'STILL FRAME',
 }) {
@@ -43,7 +44,8 @@ export function SmartImage({
         <img
           src={resolved}
           alt={alt}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : 'auto'}
           decoding="async"
           draggable={false}
           className="smart-media-img"
@@ -73,6 +75,7 @@ export function SmartVideo({
   loop = true,
   fullColor = false,
   forceGrayscale = false,
+  eager = false,
   className = '',
   cursorLabel = 'PLAY',
   label = 'MOTION REEL',
@@ -110,7 +113,7 @@ export function SmartVideo({
           muted
           playsInline
           loop={loop}
-          preload="none"
+          preload={eager || autoPlay ? 'auto' : 'none'}
           aria-label={alt}
           className="smart-media-video"
         />
