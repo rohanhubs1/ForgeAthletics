@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HOME_DATA } from '../data/home';
@@ -34,6 +34,25 @@ export function HomePage() {
   const [dragging, setDragging] = useState(false);
   const isDraggingRef = useRef(false);
   const [repTick, setRepTick] = useState(1);
+  const [selectedBayIdx, setSelectedBayIdx] = useState(null);
+
+  useEffect(() => {
+    if (selectedBayIdx === null) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedBayIdx(null);
+      if (e.key === 'ArrowRight') {
+        setSelectedBayIdx((i) => (i + 1) % HOME_DATA.equipmentShowcase.featured.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        setSelectedBayIdx((i) =>
+          (i - 1 + HOME_DATA.equipmentShowcase.featured.length) %
+          HOME_DATA.equipmentShowcase.featured.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedBayIdx]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -162,7 +181,7 @@ export function HomePage() {
         });
       }
 
-      // 5. TRAINING STYLES: Horizontal Pinned Scroll + Clip-Path (desktop)
+      // 5. TRAINING STYLES: Horizontal Pinned Scroll with initial hold on Card 1 (desktop)
       const mm = gsap.matchMedia();
       mm.add('(min-width: 960px)', () => {
         const track = horizTrackRef.current;
@@ -171,32 +190,44 @@ export function HomePage() {
 
         const scrollDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
 
-        const horizTween = gsap.to(track, {
-          x: () => -scrollDistance(),
-          ease: 'none',
+        const horizTl = gsap.timeline({
           scrollTrigger: {
             trigger: wrap,
             start: 'top top+=74',
-            end: () => `+=${scrollDistance() + 300}`,
+            end: () => `+=${scrollDistance() + 560}`,
             pin: true,
-            scrub: 0.8,
+            scrub: 0.85,
             invalidateOnRefresh: true,
           },
         });
 
-        track.querySelectorAll('.style-panel-media').forEach((mediaEl) => {
+        // Hold briefly so Card 1 is 100% visible before horizontal scroll begins
+        horizTl
+          .to({}, { duration: 0.22 })
+          .to(track, {
+            x: () => -scrollDistance(),
+            ease: 'none',
+            duration: 1,
+          })
+          .to({}, { duration: 0.12 });
+
+        track.querySelectorAll('.style-panel-media').forEach((mediaEl, idx) => {
+          if (idx === 0) {
+            gsap.set(mediaEl, { clipPath: 'inset(0% 0% 0% 0%)' });
+            return;
+          }
           gsap.fromTo(
             mediaEl,
-            { clipPath: 'inset(14% 10% 14% 10%)' },
+            { clipPath: 'inset(12% 8% 12% 8%)' },
             {
               clipPath: 'inset(0% 0% 0% 0%)',
               duration: 0.8,
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: mediaEl,
-                containerAnimation: horizTween,
-                start: 'left 88%',
-                end: 'left 45%',
+                containerAnimation: horizTl,
+                start: 'left 92%',
+                end: 'left 55%',
                 scrub: true,
               },
             }
@@ -611,8 +642,20 @@ export function HomePage() {
           </div>
 
           <div className="equipment-grid">
-            {HOME_DATA.equipmentShowcase.featured.map((item) => (
-              <article key={item.code} className="equipment-card glass-panel">
+            {HOME_DATA.equipmentShowcase.featured.map((item, idx) => (
+              <article
+                key={item.code}
+                className="equipment-card glass-panel"
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedBayIdx(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedBayIdx(idx);
+                  }
+                }}
+              >
                 <div className="equipment-card-media">
                   <SmartImage
                     src={item.image}
@@ -623,7 +666,12 @@ export function HomePage() {
                   />
                 </div>
                 <div className="equipment-card-info">
-                  <span className="mono-label">{item.code}</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="mono-label">{item.code}</span>
+                    <span className="mono-label" style={{ fontSize: '0.62rem' }}>
+                      INSPECT →
+                    </span>
+                  </div>
                   <h3 className="display-font" style={{ fontSize: '1.45rem', lineHeight: 0.95 }}>
                     {item.title}
                   </h3>
@@ -824,6 +872,124 @@ export function HomePage() {
             <span>→</span>
           </MagneticButton>
         </section>
+
+        {/* EQUIPMENT BAY DETAIL MODAL */}
+        <AnimatePresence>
+          {selectedBayIdx !== null && (() => {
+            const bay = HOME_DATA.equipmentShowcase.featured[selectedBayIdx];
+            const total = HOME_DATA.equipmentShowcase.featured.length;
+            return (
+              <motion.div
+                className="equipment-modal-backdrop"
+                role="dialog"
+                aria-modal="true"
+                aria-label={bay.title}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelectedBayIdx(null)}
+              >
+                <motion.div
+                  className="equipment-modal-card glass-panel"
+                  initial={{ y: 24, scale: 0.97, opacity: 0 }}
+                  animate={{ y: 0, scale: 1, opacity: 1 }}
+                  exit={{ y: 20, scale: 0.97, opacity: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div style={{ minHeight: '280px', borderRight: '1px solid var(--glass-border)' }}>
+                    <SmartImage
+                      src={bay.image}
+                      alt={bay.title}
+                      fullColor
+                      cursorLabel=""
+                      label={bay.code}
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      padding: 'clamp(1.5rem, 3.5vw, 2.5rem)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: '1.5rem',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span className="mono-label">{bay.code}</span>
+                        <button
+                          type="button"
+                          className="menu-trigger"
+                          onClick={() => setSelectedBayIdx(null)}
+                        >
+                          CLOSE ×
+                        </button>
+                      </div>
+
+                      <h3
+                        className="display-font"
+                        style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.8rem)', marginTop: '1.25rem', lineHeight: 0.95 }}
+                      >
+                        {bay.title}
+                      </h3>
+
+                      <p className="mono-label" style={{ marginTop: '0.65rem', color: 'var(--text-primary)' }}>
+                        {bay.spec}
+                      </p>
+
+                      <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', fontSize: '0.96rem' }}>
+                        {bay.details}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '1px solid var(--glass-border)', paddingTop: '1.25rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
+                        <button
+                          type="button"
+                          className="menu-trigger"
+                          onClick={() => setSelectedBayIdx((selectedBayIdx - 1 + total) % total)}
+                        >
+                          ← PREV BAY
+                        </button>
+                        <button
+                          type="button"
+                          className="menu-trigger"
+                          onClick={() => setSelectedBayIdx((selectedBayIdx + 1) % total)}
+                        >
+                          NEXT BAY →
+                        </button>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        <MagneticButton
+                          className="editorial-btn editorial-btn--solid"
+                          onClick={() => {
+                            setSelectedBayIdx(null);
+                            navigate('/facility');
+                          }}
+                        >
+                          <span>FULL FACILITY</span>
+                          <span>→</span>
+                        </MagneticButton>
+                        <MagneticButton
+                          className="editorial-btn"
+                          onClick={() => {
+                            setSelectedBayIdx(null);
+                            navigate('/contact');
+                          }}
+                        >
+                          <span>BOOK TRIAL</span>
+                        </MagneticButton>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
       </div>
     </PageTransition>
   );
