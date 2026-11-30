@@ -4,13 +4,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HOME_DATA } from '../data/home';
-import { SITE_DATA } from '../data/site';
 import { PageTransition } from '../components/PageTransition';
 import { SplitLetters } from '../components/SplitLetters';
-import { MarqueeBand } from '../components/MarqueeBand';
 import { MagneticButton } from '../components/MagneticButton';
 import { SmartImage, SmartVideo } from '../components/SmartMedia';
-import { DumbbellLifter } from '../components/DumbbellLifter';
 import { BMICalculator } from '../components/BMICalculator';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,12 +17,9 @@ export function HomePage() {
   const rootRef = useRef(null);
   const introRef = useRef(null);
   const servicesRef = useRef(null);
-  const manifestoRef = useRef(null);
-  const statsRef = useRef(null);
   const horizWrapRef = useRef(null);
   const horizTrackRef = useRef(null);
   const equipmentRef = useRef(null);
-  const reelsRef = useRef(null);
   const transformRef = useRef(null);
   const ctaRef = useRef(null);
   const sliderBoxRef = useRef(null);
@@ -33,7 +27,6 @@ export function HomePage() {
   const [sliderPos, setSliderPos] = useState(50);
   const [dragging, setDragging] = useState(false);
   const isDraggingRef = useRef(false);
-  const [repTick, setRepTick] = useState(1);
   const [selectedBayIdx, setSelectedBayIdx] = useState(null);
 
   useEffect(() => {
@@ -55,23 +48,11 @@ export function HomePage() {
   }, [selectedBayIdx]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRepTick((prev) => (prev >= 12 ? 1 : prev + 1));
-    }, 1100);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      manifestoRef.current?.querySelectorAll('.manifesto-word').forEach((w) => {
-        w.style.color = '#EDEDED';
-      });
-      return;
-    }
+    if (reduced) return;
 
     const ctx = gsap.context(() => {
-      // 0. HERO HEADLINE: Scrubbed opposite horizontal split + subtle scale on scroll
+      // 0. HERO HEADLINE: Scrubbed opposite horizontal split on scroll
       const heroLines = rootRef.current?.querySelectorAll('.hero-headline-line');
       if (heroLines?.length === 2) {
         gsap.to(heroLines[0], {
@@ -99,9 +80,9 @@ export function HomePage() {
       // 1. INTRODUCING LINE: Mask reveal + glassy card slide
       if (introRef.current) {
         gsap.from(introRef.current.querySelector('.intro-card'), {
-          x: -44,
+          x: -36,
           opacity: 0,
-          duration: 0.9,
+          duration: 0.85,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: introRef.current,
@@ -115,9 +96,9 @@ export function HomePage() {
       const serviceCards = servicesRef.current?.querySelectorAll('.service-card');
       if (serviceCards?.length) {
         gsap.from(serviceCards, {
-          y: 42,
+          y: 36,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.65,
           stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
@@ -128,60 +109,7 @@ export function HomePage() {
         });
       }
 
-      // 3. MANIFESTO: Pinned word-by-word reveal on scroll
-      const words = manifestoRef.current?.querySelectorAll('.manifesto-word');
-      if (words?.length) {
-        gsap.to(words, {
-          color: '#EDEDED',
-          stagger: 0.12,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: manifestoRef.current,
-            start: 'top top',
-            end: '+=135%',
-            pin: true,
-            scrub: 0.6,
-          },
-        });
-      }
-
-      // 4. STATS STRIP: Scale-in + number count-up
-      const statEls = statsRef.current?.querySelectorAll('[data-stat-target]');
-      if (statEls?.length) {
-        gsap.from(statsRef.current.querySelectorAll('.stat-cell'), {
-          scale: 0.92,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: statsRef.current,
-            start: 'top 82%',
-            once: true,
-          },
-        });
-
-        statEls.forEach((el) => {
-          const target = Number(el.getAttribute('data-stat-target')) || 0;
-          const suffix = el.getAttribute('data-stat-suffix') || '';
-          const obj = { val: 0 };
-          gsap.to(obj, {
-            val: target,
-            duration: 1.6,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: statsRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-            onUpdate: () => {
-              el.textContent = `${Math.round(obj.val).toLocaleString('en-IN')}${suffix}`;
-            },
-          });
-        });
-      }
-
-      // 5. TRAINING STYLES: Horizontal Pinned Scroll with initial hold on Card 1 (desktop)
+      // 3. TRAINING STYLES: Horizontal Pinned Scroll with initial hold on Card 1 (desktop)
       const mm = gsap.matchMedia();
       mm.add('(min-width: 960px)', () => {
         const track = horizTrackRef.current;
@@ -201,7 +129,6 @@ export function HomePage() {
           },
         });
 
-        // Hold briefly so Card 1 is 100% visible before horizontal scroll begins
         horizTl
           .to({}, { duration: 0.22 })
           .to(track, {
@@ -235,14 +162,14 @@ export function HomePage() {
         });
       });
 
-      // 6. MACHINES & EQUIPMENT: Clip-path reveal + subtle alternating parallax
+      // 4. MACHINES & EQUIPMENT: Clip-path reveal
       const eqCards = equipmentRef.current?.querySelectorAll('.equipment-card');
       if (eqCards?.length) {
         gsap.from(eqCards, {
-          clipPath: 'inset(16% 0 0 0)',
+          clipPath: 'inset(14% 0 0 0)',
           opacity: 0,
-          y: 30,
-          duration: 0.75,
+          y: 28,
+          duration: 0.7,
           stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
@@ -253,25 +180,7 @@ export function HomePage() {
         });
       }
 
-      // 7. VIDEO REELS: Skew-Y staggered entrance
-      const reelCards = reelsRef.current?.querySelectorAll('.reel-card');
-      if (reelCards?.length) {
-        gsap.from(reelCards, {
-          y: 64,
-          skewY: 4,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: reelsRef.current,
-            start: 'top 78%',
-            once: true,
-          },
-        });
-      }
-
-      // 8. TRANSFORMATION: Horizontal mask slide + scrubbed image parallax
+      // 5. TRANSFORMATION: Horizontal mask slide + scrubbed image parallax
       if (transformRef.current) {
         const box = transformRef.current.querySelector('.ba-slider-box');
         gsap.fromTo(
@@ -279,7 +188,7 @@ export function HomePage() {
           { clipPath: 'inset(0 100% 0 0)' },
           {
             clipPath: 'inset(0 0% 0 0)',
-            duration: 1.05,
+            duration: 1,
             ease: 'expo.out',
             scrollTrigger: {
               trigger: transformRef.current,
@@ -305,19 +214,19 @@ export function HomePage() {
         );
       }
 
-      // 9. FINAL CTA: Vertical clip-path curtain reveal
+      // 6. FINAL CTA: Vertical clip-path curtain reveal
       if (ctaRef.current) {
         gsap.fromTo(
           ctaRef.current.querySelector('.day1-cta-title'),
-          { clipPath: 'inset(100% 0 0 0)', y: 40 },
+          { clipPath: 'inset(100% 0 0 0)', y: 36 },
           {
             clipPath: 'inset(0% 0 0 0)',
             y: 0,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power4.out',
             scrollTrigger: {
               trigger: ctaRef.current,
-              start: 'top 80%',
+              start: 'top 82%',
               once: true,
             },
           }
@@ -335,8 +244,6 @@ export function HomePage() {
     const pct = ((clientX - rect.left) / rect.width) * 100;
     setSliderPos(Math.max(4, Math.min(96, pct)));
   };
-
-  const manifestoWords = HOME_DATA.manifesto.statement.split(' ');
 
   return (
     <PageTransition>
@@ -392,9 +299,6 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* MARQUEE BAND */}
-        <MarqueeBand text={SITE_DATA.marqueeText} />
-
         {/* 2. INTRODUCING LINE SECTION */}
         <section ref={introRef} className="intro-section">
           <div className="intro-bg-wrap">
@@ -409,16 +313,15 @@ export function HomePage() {
           <div className="intro-bg-scrim" aria-hidden="true" />
 
           <div className="intro-card glass-panel">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <span className="mono-label">{HOME_DATA.intro.eyebrow}</span>
-              <DumbbellLifter compact />
-            </div>
+            <span className="mono-label" style={{ display: 'block', marginBottom: '0.85rem' }}>
+              {HOME_DATA.intro.eyebrow}
+            </span>
 
-            <h2 className="display-font" style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.8rem)' }}>
+            <h2 className="display-font" style={{ fontSize: 'clamp(1.75rem, 3.6vw, 3.1rem)' }}>
               {HOME_DATA.intro.headline}
             </h2>
 
-            <p style={{ color: 'var(--text-secondary)', marginTop: '1.15rem', fontSize: '1.02rem' }}>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', fontSize: '1rem' }}>
               {HOME_DATA.intro.body}
             </p>
 
@@ -426,12 +329,12 @@ export function HomePage() {
               {HOME_DATA.intro.highlights.map((pt, i) => (
                 <li key={pt} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                   <span className="mono-label">0{i + 1}</span>
-                  <span style={{ color: 'var(--text-primary)', fontSize: '0.95rem' }}>{pt}</span>
+                  <span style={{ color: 'var(--text-primary)', fontSize: '0.94rem' }}>{pt}</span>
                 </li>
               ))}
             </ul>
 
-            <div style={{ marginTop: '1.75rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <div style={{ marginTop: '1.65rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <MagneticButton
                 className="editorial-btn editorial-btn--solid"
                 onClick={() => navigate('/contact')}
@@ -451,10 +354,10 @@ export function HomePage() {
 
         {/* 3. WHAT SERVICES WE OFFER (LIGHT GALLERY SECTION WITH FULL-COLOR IMAGES) */}
         <section ref={servicesRef} className="services-section">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1.25rem' }}>
             <div>
               <span className="mono-label">{HOME_DATA.services.sectionLabel}</span>
-              <h2 className="display-font" style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.6rem)', marginTop: '0.45rem' }}>
+              <h2 className="display-font" style={{ fontSize: 'clamp(1.9rem, 4.4vw, 3.8rem)', marginTop: '0.45rem' }}>
                 {HOME_DATA.services.heading}
               </h2>
             </div>
@@ -482,19 +385,19 @@ export function HomePage() {
                 </div>
                 <div className="service-card-body">
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
                       <span className="mono-label">{svc.num}</span>
                       <span className="mono-label" style={{ fontSize: '0.65rem' }}>{svc.meta}</span>
                     </div>
-                    <h3 className="display-font" style={{ fontSize: 'clamp(1.65rem, 2.5vw, 2.2rem)' }}>
+                    <h3 className="display-font" style={{ fontSize: 'clamp(1.35rem, 2.2vw, 1.85rem)' }}>
                       {svc.title}
                     </h3>
-                    <p style={{ color: '#3F3F46', fontSize: '0.94rem', marginTop: '0.55rem' }}>
+                    <p style={{ color: '#3F3F46', fontSize: '0.94rem', marginTop: '0.5rem' }}>
                       {svc.description}
                     </p>
                   </div>
 
-                  <div className="mono-label" style={{ borderTop: '1px solid rgba(10, 10, 12, 0.12)', paddingTop: '0.85rem', display: 'flex', justifyContent: 'space-between', color: '#0A0A0C' }}>
+                  <div className="mono-label" style={{ borderTop: '1px solid rgba(10, 10, 12, 0.12)', paddingTop: '0.8rem', display: 'flex', justifyContent: 'space-between', color: '#0A0A0C' }}>
                     <span>VIEW TRACK</span>
                     <span>→</span>
                   </div>
@@ -504,87 +407,14 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 4. MANIFESTO / PHILOSOPHY (PINNED WORD-BY-WORD) */}
-        <section ref={manifestoRef} className="manifesto-section">
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              opacity: 0.34,
-              pointerEvents: 'none',
-            }}
-          >
-            <SmartImage
-              src={HOME_DATA.manifesto.bgImage}
-              alt="Macro training detail"
-              fullColor
-              cursorLabel=""
-              label=""
-            />
-          </div>
-          <div className="manifesto-header" style={{ position: 'relative', zIndex: 2 }}>
-            <span className="mono-label">{HOME_DATA.manifesto.index}</span>
-            <span className="mono-label">{HOME_DATA.manifesto.tag}</span>
-          </div>
-
-          <h2 className="manifesto-quote" style={{ position: 'relative', zIndex: 2 }}>
-            {manifestoWords.map((word, idx) => (
-              <span className="manifesto-word" key={`${word}-${idx}`}>
-                {word}
-              </span>
-            ))}
-          </h2>
-
-          <div className="manifesto-footer" style={{ position: 'relative', zIndex: 2 }}>
-            <p className="manifesto-subline">{HOME_DATA.manifesto.subline}</p>
-
-            <div className="day-one-ticker" aria-label="Dumbbell lift training indicator">
-              <DumbbellLifter compact />
-              <div>
-                <div className="mono-label" style={{ fontSize: '0.62rem' }}>
-                  {HOME_DATA.manifesto.tickerLabel} · REP {String(repTick).padStart(2, '0')}
-                </div>
-                <div
-                  className="display-font"
-                  style={{ fontSize: '1.6rem', letterSpacing: '0.04em' }}
-                >
-                  DAY 1
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 5. STATS STRIP */}
-        <section ref={statsRef} className="stats-strip" aria-label="Gym metrics">
-          {HOME_DATA.stats.map((stat) => (
-            <div className="stat-cell" key={stat.index}>
-              <span className="mono-label">{stat.index}</span>
-              <div>
-                <div
-                  className="stat-number"
-                  data-stat-target={stat.value}
-                  data-stat-suffix={stat.suffix}
-                >
-                  {stat.value.toLocaleString('en-IN')}
-                  {stat.suffix}
-                </div>
-                <div className="mono-label" style={{ marginTop: '0.6rem' }}>
-                  {stat.label}
-                </div>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* 6. TRAINING STYLES (HORIZONTAL PINNED SCROLL) */}
+        {/* 4. TRAINING STYLES (HORIZONTAL PINNED SCROLL, B&W) */}
         <section ref={horizWrapRef} className="horizontal-pin-section">
           <div className="horizontal-header-bar">
             <div>
               <div className="mono-label">{HOME_DATA.trainingStyles.sectionLabel}</div>
               <h2
                 className="display-font"
-                style={{ fontSize: 'clamp(2.4rem, 5.5vw, 4.8rem)', marginTop: '0.4rem' }}
+                style={{ fontSize: 'clamp(1.9rem, 4.4vw, 3.8rem)', marginTop: '0.4rem' }}
               >
                 {HOME_DATA.trainingStyles.heading}
               </h2>
@@ -626,12 +456,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 7. MACHINES & EQUIPMENT PHOTO SHOWCASE */}
+        {/* 5. MACHINES & EQUIPMENT PHOTO SHOWCASE (COLOR + INTERACTIVE BAY MODAL) */}
         <section ref={equipmentRef} className="equipment-section">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1.25rem' }}>
             <div>
               <span className="mono-label">{HOME_DATA.equipmentShowcase.sectionLabel}</span>
-              <h2 className="display-font" style={{ fontSize: 'clamp(2.4rem, 5.2vw, 4.6rem)', marginTop: '0.45rem' }}>
+              <h2 className="display-font" style={{ fontSize: 'clamp(1.9rem, 4.4vw, 3.8rem)', marginTop: '0.45rem' }}>
                 {HOME_DATA.equipmentShowcase.heading}
               </h2>
             </div>
@@ -672,7 +502,7 @@ export function HomePage() {
                       INSPECT →
                     </span>
                   </div>
-                  <h3 className="display-font" style={{ fontSize: '1.45rem', lineHeight: 0.95 }}>
+                  <h3 className="display-font" style={{ fontSize: '1.3rem', lineHeight: 1.08 }}>
                     {item.title}
                   </h3>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>{item.spec}</p>
@@ -682,73 +512,30 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 8. VIDEO REEL GALLERY */}
-        <section ref={reelsRef} className="reel-section">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
-            <div>
-              <div className="mono-label">{HOME_DATA.reelGallery.sectionLabel}</div>
-              <h2
-                className="display-font"
-                style={{ fontSize: 'clamp(2.4rem, 5vw, 4.5rem)', marginTop: '0.4rem' }}
-              >
-                {HOME_DATA.reelGallery.heading}
-              </h2>
-            </div>
-            <span className="mono-label">HOVER CLIP TO PLAY</span>
-          </div>
-
-          <div className="reel-grid">
-            {HOME_DATA.reelGallery.clips.map((clip) => (
-              <div className="reel-card" key={clip.num}>
-                <SmartVideo
-                  src={clip.video}
-                  poster={clip.poster}
-                  alt={clip.title}
-                  hoverPlay
-                  forceGrayscale
-                  cursorLabel="PLAY"
-                  label={clip.title}
-                />
-                <div className="reel-card-caption">
-                  <div>
-                    <div className="mono-label" style={{ fontSize: '0.64rem' }}>
-                      {clip.num}
-                    </div>
-                    <div className="display-font" style={{ fontSize: '1.65rem' }}>
-                      {clip.title}
-                    </div>
-                  </div>
-                  <span className="mono-label">{clip.duration}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 9. TRANSFORMATION SLIDER (CONCRETE LIGHT SECTION + DRAGGABLE COMPARISON) */}
+        {/* 6. TRANSFORMATION SLIDER (CONCRETE LIGHT SECTION + DRAGGABLE COMPARISON) */}
         <section ref={transformRef} className="transform-section">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem' }}>
             <span className="mono-label">{HOME_DATA.transformation.sectionLabel}</span>
-            <h2 className="display-font" style={{ fontSize: 'clamp(2.8rem, 6vw, 5.5rem)' }}>
+            <h2 className="display-font" style={{ fontSize: 'clamp(2.2rem, 4.8vw, 4.4rem)' }}>
               {HOME_DATA.transformation.heading}
             </h2>
             <p style={{ color: '#3F3F46', maxWidth: '40ch' }}>
               {HOME_DATA.transformation.copy}
             </p>
 
-            <div style={{ borderTop: '1px solid rgba(10, 10, 12, 0.16)', marginTop: '0.75rem' }}>
+            <div style={{ borderTop: '1px solid rgba(10, 10, 12, 0.16)', marginTop: '0.5rem' }}>
               {HOME_DATA.transformation.metrics.map((m) => (
                 <div
                   key={m.label}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    padding: '0.9rem 0',
+                    padding: '0.85rem 0',
                     borderBottom: '1px solid rgba(10, 10, 12, 0.16)',
                   }}
                 >
                   <span className="mono-label">{m.label}</span>
-                  <span style={{ fontWeight: 600, color: '#0A0A0C' }}>{m.value}</span>
+                  <span style={{ fontWeight: 500, color: '#0A0A0C' }}>{m.value}</span>
                 </div>
               ))}
             </div>
@@ -854,14 +641,14 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 10. BMI & TRAINING CALCULATOR (CRISP WHITE EDITORIAL SECTION) */}
+        {/* 7. BMI & TRAINING CALCULATOR */}
         <BMICalculator />
 
-        {/* 11. FINAL CTA */}
+        {/* 8. FINAL CTA */}
         <section ref={ctaRef} className="day1-cta-section">
           <span className="mono-label">{HOME_DATA.finalCta.eyebrow}</span>
           <h2 className="day1-cta-title">{HOME_DATA.finalCta.headline}</h2>
-          <p style={{ color: 'var(--text-secondary)', maxWidth: '38ch', fontSize: '1.1rem' }}>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: '38ch', fontSize: '1.08rem' }}>
             {HOME_DATA.finalCta.subcopy}
           </p>
           <MagneticButton
@@ -930,7 +717,7 @@ export function HomePage() {
 
                       <h3
                         className="display-font"
-                        style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.8rem)', marginTop: '1.25rem', lineHeight: 0.95 }}
+                        style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)', marginTop: '1.25rem', lineHeight: 1.04 }}
                       >
                         {bay.title}
                       </h3>

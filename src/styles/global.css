@@ -141,8 +141,8 @@ ol {
   text-transform: uppercase;
   letter-spacing: 0.015em;
   word-spacing: 0.08em;
-  line-height: 1.08;
-  font-weight: 800;
+  line-height: 1.1;
+  font-weight: 600;
 }
 
 .mono-label {
