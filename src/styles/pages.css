@@ -75,11 +75,11 @@
 }
 
 .hero-headline {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.75rem, 6.2vw, 6.4rem);
-  line-height: 0.94;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.6rem, 6vw, 6.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   text-transform: none;
   max-width: 100%;
   margin-left: 0;
@@ -370,14 +370,20 @@
 
 /* MANIFESTO SECTION */
 .manifesto-section {
-  min-height: 100dvh;
+  min-height: 68dvh;
   background: var(--bg-void);
-  padding: clamp(4rem, 10vh, 7rem) var(--gutter);
+  padding: clamp(3rem, 8vh, 6.5rem) var(--gutter);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-bottom: 1px solid var(--border-grid);
   position: relative;
+}
+
+@media (min-width: 768px) {
+  .manifesto-section {
+    min-height: 100dvh;
+  }
 }
 
 .manifesto-header {
@@ -388,17 +394,18 @@
 
 .manifesto-quote {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 7.2vw, 7.6rem);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: clamp(2rem, 5.6vw, 5.8rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  max-width: 18ch;
-  margin-block: 2.5rem;
+  max-width: 20ch;
+  margin-block: 2rem;
 }
 
 .manifesto-word {
   display: inline-block;
-  margin-right: 0.22em;
+  margin-right: 0.28em;
   color: #2A2A2A;
   will-change: color, opacity, transform;
 }
@@ -567,8 +574,10 @@
 
 .style-panel-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.6vw, 3.2rem);
-  line-height: 0.9;
+  font-weight: 800;
+  font-size: clamp(1.65rem, 3.2vw, 2.8rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
@@ -833,10 +842,11 @@
 
 .day1-cta-title {
   font-family: var(--font-display);
-  font-size: clamp(4.5rem, 14vw, 14.5rem);
-  line-height: 0.84;
+  font-weight: 800;
+  font-size: clamp(3rem, 9.5vw, 9.5rem);
+  line-height: 1.02;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 
 /* ==========================================================================
@@ -859,11 +869,11 @@
 
 .page-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.8rem, 6.2vw, 5.6rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.4rem, 5.5vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
-  font-weight: 400;
+  font-weight: 800;
 }
 
 /* ==========================================================================
@@ -916,8 +926,10 @@
 
 .program-row-name {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6.4vw, 6rem);
-  line-height: 0.88;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 5.2vw, 4.8rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
@@ -1000,8 +1012,10 @@
 
 .trainer-name-text {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 2.8rem);
-  line-height: 0.9;
+  font-weight: 800;
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1297,4 +1311,110 @@
   justify-content: space-between;
   padding: 1.25rem;
   overflow: hidden;
+}
+
+/* ==========================================================================
+   MOBILE COMPACT CAROUSELS & SPACING (<= 767px)
+   ========================================================================== */
+@media (max-width: 767px) {
+  .hero-section {
+    min-height: 78dvh;
+    padding-bottom: 2rem;
+  }
+
+  .hero-content {
+    gap: 1.15rem;
+  }
+
+  .intro-section {
+    min-height: auto;
+    padding-block: 2.75rem;
+  }
+
+  .intro-card {
+    padding: 1.4rem;
+  }
+
+  .services-section,
+  .equipment-section,
+  .reel-section,
+  .transform-section,
+  .bmi-section,
+  .day1-cta-section {
+    padding-block: 2.75rem;
+  }
+
+  /* Horizontal swipe carousels so mobile homepage stays short & scannable */
+  .services-grid,
+  .equipment-grid,
+  .reel-grid {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+    padding-bottom: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .horizontal-track {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.9rem;
+    padding: 1.25rem var(--gutter) 1.75rem;
+    scrollbar-width: none;
+  }
+
+  .services-grid::-webkit-scrollbar,
+  .equipment-grid::-webkit-scrollbar,
+  .reel-grid::-webkit-scrollbar,
+  .horizontal-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .service-card,
+  .equipment-card {
+    flex: 0 0 82vw;
+    scroll-snap-align: start;
+  }
+
+  .style-panel {
+    flex: 0 0 82vw;
+    min-height: 350px;
+    scroll-snap-align: start;
+  }
+
+  .reel-card {
+    flex: 0 0 66vw;
+    aspect-ratio: 9 / 12;
+    border-radius: var(--radius-glass);
+    scroll-snap-align: start;
+  }
+
+  .manifesto-section {
+    min-height: 60dvh;
+    padding-block: 2.75rem;
+  }
+
+  .manifesto-quote {
+    margin-block: 1.5rem;
+  }
+
+  .stat-cell {
+    padding: 1.35rem var(--gutter);
+    gap: 0.75rem;
+  }
+
+  .stat-number {
+    font-size: clamp(2.4rem, 10vw, 3.4rem);
+  }
+
+  .ba-slider-box {
+    max-height: 440px;
+  }
 }
